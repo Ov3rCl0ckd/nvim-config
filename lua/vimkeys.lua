@@ -47,6 +47,29 @@ map("n", "<Leader>bn", ":bnext<CR>",          opts)   -- next buffer
 map("n", "<Leader>bp", ":bprevious<CR>",      opts)   -- prev buffer
 map("n", "<Leader>hl", ":nohlsearch<CR>",     opts)   -- clear search highlight
 map("n", "<Leader>pv", ":Ex<CR>",             opts)   -- NetRW file explorer
+
+-- EXCALIDRAW NOTE CONVERTER (<leader>mp)
+map("n", "<Leader>mp", function()
+  -- Save the current file first
+  vim.cmd("silent! w")
+  
+  -- Get absolute path of the current markdown file
+  local filepath = vim.fn.expand("%:p")
+  if not filepath:match("%.md$") then
+    vim.notify("Not a Markdown file!", vim.log.levels.WARN)
+    return
+  end
+  
+  -- Run the python generator synchronously so we can see the output
+  vim.notify("Generating Excalidraw Canvas...", vim.log.levels.INFO)
+  local script = vim.fn.expand("~/.config/nvim/md2excalidraw.py")
+  local cmd = string.format('python "%s" "%s"', script, filepath)
+  local result = vim.fn.system(cmd)
+  
+  -- Notify the user it is ready
+  vim.notify(result .. "\nGo to your excalidraw.com tab and press Ctrl+V!", vim.log.levels.INFO)
+end, { desc = "Convert to Excalidraw" })
+
 map("n", "n",          "nzz",                 opts)   -- center after next
 map("n", "N",          "Nzz",                 opts)   -- center after prev
 map("i", "jk",         "<Esc>",               opts)   -- escape from insert
