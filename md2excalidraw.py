@@ -170,12 +170,22 @@ def main(md_file):
 
     json_str = json.dumps(excalidraw_data)
 
-    # Use Windows clip.exe to put the JSON into the clipboard
+    # Put the JSON into the Linux clipboard (Wayland or X11)
+    import shutil
     import subprocess
-    # Ensure UTF-8 code page for clip.exe
-    subprocess.run('chcp 65001', shell=True, stdout=subprocess.DEVNULL)
-    process = subprocess.Popen(['clip.exe'], stdin=subprocess.PIPE, text=True, encoding='utf-8')
-    process.communicate(json_str)
+
+    copied = False
+    for clip_cmd in (
+        ['wl-copy'],
+        ['xclip', '-selection', 'clipboard'],
+        ['xsel', '--clipboard', '--input'],
+    ):
+        if shutil.which(clip_cmd[0]):
+            process = subprocess.Popen(clip_cmd, stdin=subprocess.PIPE, text=True, encoding='utf-8')
+            process.communicate(json_str)
+            if process.returncode == 0:
+                copied = True
+                break
 
     # Also save the raw excalidraw file just in case they want a hard backup
     out_json = os.path.splitext(md_file)[0] + '.excalidraw'
@@ -191,7 +201,10 @@ def main(md_file):
         }
         json.dump(backup_data, f)
 
-    print(f"SUCCESS: Converted {len(elements)} blocks and copied to clipboard!")
+    if copied:
+        print(f"SUCCESS: Converted {len(elements)} blocks and copied to clipboard!")
+    else:
+        print(f"Converted {len(elements)} blocks and saved to {out_json} (install wl-copy, xclip, or xsel for clipboard copy).")
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:

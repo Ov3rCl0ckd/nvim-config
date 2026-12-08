@@ -62,8 +62,9 @@ map("n", "<Leader>mp", function()
   
   -- Run the python generator synchronously so we can see the output
   vim.notify("Generating Excalidraw Canvas...", vim.log.levels.INFO)
-  local script = vim.fn.expand("~/.config/nvim/md2excalidraw.py")
-  local cmd = string.format('python "%s" "%s"', script, filepath)
+  local script = vim.fn.stdpath("config") .. "/md2excalidraw.py"
+  local py = vim.fn.executable("python3") == 1 and "python3" or "python"
+  local cmd = string.format("%s %s %s", py, vim.fn.shellescape(script), vim.fn.shellescape(filepath))
   local result = vim.fn.system(cmd)
   
   -- Notify the user it is ready
